@@ -2,7 +2,6 @@ const express = require("express");
 const router = express.Router();
 const Student = require("../model/student");
 
-// ✅ Middleware to protect routes
 function isAuthenticated(req, res, next) {
   if (req.session && req.session.admin) {
     return next();
@@ -10,7 +9,6 @@ function isAuthenticated(req, res, next) {
   return res.status(401).json({ success: false, message: "Unauthorized access" });
 }
 
-// ✅ Add new student
 router.post("/students", isAuthenticated, async (req, res) => {
   const { name, rollNo } = req.body;
   try {
@@ -23,7 +21,7 @@ router.post("/students", isAuthenticated, async (req, res) => {
   }
 });
 
-// ✅ Mark attendance
+
 router.post("/attendance", isAuthenticated, async (req, res) => {
   const { studentId, status } = req.body;
   try {
@@ -45,7 +43,7 @@ router.post("/attendance", isAuthenticated, async (req, res) => {
   }
 });
 
-// ✅ View attendance report
+
 router.get("/attendance", isAuthenticated, async (req, res) => {
   try {
     const students = await Student.find();

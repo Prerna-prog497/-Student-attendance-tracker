@@ -11,5 +11,5 @@ const studentSchema = new mongoose.Schema({
   attendance: [attendanceSchema]
 });
 
-// 👇 This line must use mongoose.model
+// This line must use mongoose.model
 module.exports = mongoose.model("Student", studentSchema);

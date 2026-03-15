@@ -10,7 +10,7 @@ const MongoStore = require("connect-mongo");
 
 const app = express();
 
-// ✅ Middleware
+// Middleware
 app.use(cors({
   origin: "http://localhost:5000", // Allow frontend origin
   credentials: true
@@ -19,7 +19,7 @@ app.use(cors({
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// ✅ Session middleware
+//  Session middleware
 app.use(session({
   secret: "yourSecretKey", // Use a strong secret in production
   resave: false,
@@ -31,7 +31,7 @@ app.use(session({
   }
 }));
 
-// ✅ PROTECT dashboard.html (only after login)
+// PROTECT dashboard.html (only after login)
 app.get("/dashboard.html", (req, res, next) => {
   if (!req.session || !req.session.admin) {
     return res.redirect("/login.html");
@@ -39,34 +39,34 @@ app.get("/dashboard.html", (req, res, next) => {
   next();
 });
 
-// ✅ Serve static files (after dashboard protection!)
+// Serve static files (after dashboard protection!)
 app.use(express.static(path.join(__dirname, "public")));
 
-// ✅ Routes
+// Routes
 const attendanceRoutes = require("./routes/attendance");
 const authRoutes = require("./routes/auth");
 
 app.use("/api", attendanceRoutes);
 app.use(authRoutes); // /login and /logout handled here
 
-// ✅ Logout route
+//  Logout route
 app.get("/logout", (req, res) => {
   req.session.destroy(() => {
     res.redirect("/login.html");
   });
 });
 
-// ✅ Root test route
+// Root test route
 app.get("/", (req, res) => {
   res.send("API is working fine!");
 });
 
-// ✅ Connect to MongoDB
+//  Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("✅ MongoDB connected"))
   .catch((err) => console.error("❌ MongoDB connection failed:", err));
 
-// ✅ Start server
+//  Start server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
