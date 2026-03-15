@@ -40,7 +40,7 @@ app.get("/dashboard.html", (req, res, next) => {
 });
 
 // Serve static files (after dashboard protection!)
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static("public"));
 
 // Routes
 const attendanceRoutes = require("./routes/attendance");
@@ -49,16 +49,15 @@ const authRoutes = require("./routes/auth");
 app.use("/api", attendanceRoutes);
 app.use(authRoutes); // /login and /logout handled here
 
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
 //  Logout route
 app.get("/logout", (req, res) => {
   req.session.destroy(() => {
     res.redirect("/login.html");
   });
-});
-
-// Root test route
-app.get("/", (req, res) => {
-  res.send("API is working fine!");
 });
 
 //  Connect to MongoDB
