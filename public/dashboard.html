@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Attendance Admin Portal</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Segoe UI',sans-serif;
+  margin:0;
+  background:#f1f4f9;
+}
+
+header{
+  background:#4a90e2;
+  color:white;
+  text-align:center;
+  padding:20px;
+  font-size:1.8rem;
+}
+
+.container{
+  max-width:1000px;
+  margin:30px auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:30px;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  width:100%;
+  max-width:600px;
+  border-radius:10px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+h2{
+  color:#4a90e2;
+}
+
+input,select,button{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:5px;
+  border:1px solid #ccc;
+}
+
+button{
+  background:#4a90e2;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#3578c8;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #ddd;
+  text-align:center;
+}
+
+.logout-btn{
+  background:#e74c3c;
+}
+
+.logout-btn:hover{
+  background:#c0392b;
+}
+
+.no-data{
+  text-align:center;
+  padding:20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>Student Attendance Admin Portal</header>
+
+<div class="container">
+
+<!-- ADD STUDENT -->
+
+<div class="card">
+<h2>Add Student</h2>
+
+<form id="addStudentForm">
+
+<label>Name</label>
+<input type="text" id="name" required>
+
+<label>Roll No</label>
+<input type="text" id="rollNo" required>
+
+<button type="submit">Add Student</button>
+
+</form>
+</div>
+
+
+<!-- MARK ATTENDANCE -->
+
+<div class="card">
+
+<h2>Mark Attendance</h2>
+
+<form id="markAttendanceForm">
+
+<label>Select Student</label>
+<select id="studentId" required>
+<option value="">Select Student</option>
+</select>
+
+<label>Status</label>
+<select id="status" required>
+<option value="">Select</option>
+<option value="Present">Present</option>
+<option value="Absent">Absent</option>
+</select>
+
+<button type="submit">Mark Attendance</button>
+
+</form>
+
+</div>
+
+
+<!-- ATTENDANCE REPORT -->
+
+<div class="card">
+
+<h2>Attendance Report</h2>
+
+<table id="attendanceTable">
+
+<thead>
+<tr>
+<th>Name (Roll No)</th>
+<th>Status</th>
+<th>Date</th>
+</tr>
+</thead>
+
+<tbody>
+<tr class="no-data">
+<td colspan="3">Loading data...</td>
+</tr>
+</tbody>
+
+</table>
+
+</div>
+
+<button id="logout" class="logout-btn">Logout</button>
+
+</div>
+
+
+<script>
+
+
+/* LOAD STUDENTS IN DROPDOWN */
+
+async function loadStudents(){
+
+try{
+
+const res=await fetch("/api/students",{credentials:"include"})
+
+const students=await res.json()
+
+const dropdown=document.getElementById("studentId")
+
+dropdown.innerHTML='<option value="">Select Student</option>'
+
+students.forEach(student=>{
+
+const option=document.createElement("option")
+
+option.value=student._id
+
+option.textContent=`${student.name} (${student.rollNo})`
+
+dropdown.appendChild(option)
+
+})
+
+}catch(err){
+
+console.error("Error loading students:",err)
+
+}
+
+}
+
+
+
+/* LOAD ATTENDANCE REPORT */
+
+async function loadAttendance(){
+
+try{
+
+const res=await fetch("/api/attendance",{credentials:"include"})
+
+const data=await res.json()
+
+const tbody=document.querySelector("#attendanceTable tbody")
+
+tbody.innerHTML=""
+
+if(!data || data.length===0){
+
+const row=document.createElement("tr")
+
+row.innerHTML='<td colspan="3" class="no-data">No attendance data</td>'
+
+tbody.appendChild(row)
+
+return
+
+}
+
+data.forEach(entry=>{
+
+const row=document.createElement("tr")
+
+row.innerHTML=`
+<td>${entry.name} (${entry.rollNo})</td>
+<td>${entry.status}</td>
+<td>${new Date(entry.date).toLocaleDateString()}</td>
+`
+
+tbody.appendChild(row)
+
+})
+
+}catch(err){
+
+console.error(err)
+
+alert("Failed to load attendance data.")
+
+}
+
+}
+
+
+
+/* ADD STUDENT */
+
+document.getElementById("addStudentForm").addEventListener("submit",async(e)=>{
+
+e.preventDefault()
+
+const name=document.getElementById("name").value
+
+const rollNo=document.getElementById("rollNo").value
+
+try{
+
+const res=await fetch("/api/students",{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+credentials:"include",
+
+body:JSON.stringify({name,rollNo})
+
+})
+
+const data=await res.json()
+
+alert(data.message)
+
+document.getElementById("addStudentForm").reset()
+
+loadStudents()
+
+}catch(err){
+
+alert("Error adding student")
+
+}
+
+})
+
+
+
+/* MARK ATTENDANCE */
+
+document.getElementById("markAttendanceForm").addEventListener("submit",async(e)=>{
+
+e.preventDefault()
+
+const studentId=document.getElementById("studentId").value
+
+const status=document.getElementById("status").value
+
+try{
+
+const res=await fetch("/api/attendance",{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+credentials:"include",
+
+body:JSON.stringify({studentId,status})
+
+})
+
+const data=await res.json()
+
+alert(data.message)
+
+document.getElementById("markAttendanceForm").reset()
+
+loadAttendance()
+
+}catch(err){
+
+alert("Error marking attendance")
+
+}
+
+})
+
+
+
+/* LOGOUT */
+
+document.getElementById("logout").addEventListener("click",()=>{
+
+fetch("/logout",{credentials:"include"})
+.then(()=>window.location.href="/login.html")
+
+})
+
+
+
+/* INITIAL LOAD */
+
+loadStudents()
+
+loadAttendance()
+
+</script>
+
+</body>
+</html>
